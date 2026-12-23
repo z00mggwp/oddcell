@@ -88,19 +88,39 @@ time.sleep(1)
 print("RESULT selected", doc.CurrentSelection.AbsoluteName)
 subprocess.run(["import", "-window", "root", sys.argv[1]], check=False)
 
+# A mistake on a second sheet is found too, and clicking it goes there
+doc.Sheets.insertNewByName("Bakery", 1)
+bakery = doc.Sheets.getByName("Bakery")
+for r in range(5):
+    bakery.getCellByPosition(1, r).setValue(r + 2)
+    bakery.getCellByPosition(2, r).setValue(3)
+    bakery.getCellByPosition(3, r).setFormula("=B%d*C%d" % (r + 1, r + 1))
+bakery.getCellByPosition(3, 2).setValue(12)
+dispatch()
+nodes = list(walk(window()))
+lines = [n.getAccessibleName() for n in nodes if n.getAccessibleRole() == ITEM]
+assert lines == ["Cafe!" + line for line in expected] + ["Bakery!D3   A number between formulas"], lines
+box = next(n for n in nodes if n.getAccessibleRole() == LIST)
+box.selectAccessibleChild(len(lines) - 1)
+time.sleep(1)
+print("RESULT selected", doc.CurrentSelection.AbsoluteName)
+assert doc.CurrentController.ActiveSheet.Name == "Bakery"
+assert doc.CurrentSelection.AbsoluteName.endswith("$D$3")
+
 sheet.getCellRangeByName("D8").setFormula("=B8*C8")
 sheet.getCellRangeByName("E6").setFormula("=D6*(1+$B$14)")
 sheet.getCellRangeByName("E12").setFormula("=SUM(E2:E11)")
 sheet.getCellRangeByName("B4").setValue(20)
 sheet.getCellRangeByName("C15").setFormula("")
 sheet.getCellRangeByName("D15").setFormula("")
+bakery.getCellByPosition(3, 2).setFormula("=B3*C3")
 dispatch()
 names = [n.getAccessibleName() for n in walk(window())]
-assert any("Nothing odd" in n for n in names), names
+assert any("Nothing odd in this file" in n for n in names), names
 
 # A large sheet
 big = doc.Sheets
-big.insertNewByName("Big", 1)
+big.insertNewByName("Big", 2)
 other = big.getByName("Big")
 n = 20000
 area = other.getCellRangeByName("A1:D%d" % n)
@@ -112,7 +132,7 @@ dispatch()
 seconds = time.time() - start - 2
 print("RESULT %d cells in %.1f s" % (4 * n, seconds))
 assert seconds < 15
-assert [m.getAccessibleName() for m in walk(window()) if m.getAccessibleRole() == ITEM] == ["C9999   A number between formulas"]
+assert [m.getAccessibleName() for m in walk(window()) if m.getAccessibleRole() == ITEM] == ["Big!C9999   A number between formulas"]
 print("RESULT everything works")
 doc.setModified(False)
 doc.close(True)

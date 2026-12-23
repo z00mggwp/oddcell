@@ -28,14 +28,14 @@ It changes nothing in your file and sends nothing anywhere.
 2. Double-click it, or add it in LibreOffice under **Tools › Extensions** (older versions: Extension Manager).
 3. Restart LibreOffice.
 
-Then open a sheet and choose **Tools › Add-Ons › Find Odd Cells**. LibreOffice 7.0 or newer. On Linux you may need the package that runs Python extensions, `libreoffice-script-provider-python` on Debian and Ubuntu.
+Then open a file and choose **Tools › Add-Ons › Find Odd Cells**. It checks every sheet in the file; when there is more than one sheet, each line starts with the sheet name, and clicking a line switches to that sheet. LibreOffice 7.0 or newer. On Linux you may need the package that runs Python extensions, `libreoffice-script-provider-python` on Debian and Ubuntu.
 
 ## What it cannot know
 
 - It looks for cells that differ from their neighbours. When a whole column is wrong in the same way, nothing stands out.
 - A cell needs at least four neighbours with the same formula, and at least one on each side. The first and the last cell of a column are not compared.
 - A cell that is different on purpose is listed too. The list is for you to look at, not a list of mistakes.
-- It checks the sheet that is open, up to two million cells.
+- It checks every sheet in the file, up to two million cells per sheet.
 
 The tests install it in the real LibreOffice on Ubuntu 22.04 and 24.04, open the window, click a line and check where Calc goes. It has not been tried on Windows and macOS yet. If you do, [tell me how it went](https://github.com/z00mggwp/oddcell/issues).
 

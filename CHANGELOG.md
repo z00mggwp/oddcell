@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Checks every sheet in the file, not only the sheet that is open. With more than one sheet, each line starts with the sheet name, and clicking a line switches to that sheet.
+
 ## 0.1.0
 
 First version. Finds, in the sheet that is open in LibreOffice Calc:

@@ -19,7 +19,7 @@ def look_at(sheet):
     cursor.gotoEndOfUsedArea(False)
     end = cursor.RangeAddress
     if (end.EndRow + 1) * (end.EndColumn + 1) > LIMIT:
-        raise ValueError("This sheet is too large: %d rows and %d columns." % (end.EndRow + 1, end.EndColumn + 1))
+        raise ValueError("“%s” is too large: %d rows and %d columns." % (sheet.Name, end.EndRow + 1, end.EndColumn + 1))
     area = sheet.getCellRangeByPosition(0, 0, end.EndColumn, end.EndRow)
     errors = {}
     ranges = area.queryFormulaCells(FORMULA_ERRORS)
@@ -68,19 +68,26 @@ class Window(unohelper.Base, XActionListener, XItemListener, XTopWindowListener)
         self.dialog.setVisible(True)
 
     def check(self):
-        self.sheet = self.frame.getController().getActiveSheet()
+        sheets = self.frame.getController().getModel().Sheets
+        names = sheets.ElementNames
         box = self.dialog.getControl("list")
         box.removeItems(0, box.getItemCount())
         try:
-            self.found = look_at(self.sheet)
+            self.found = []
+            for name in names:
+                sheet = sheets.getByName(name)
+                self.found += [(sheet, f) for f in look_at(sheet)]
         except ValueError as e:
             self.found = []
             return self.say(str(e), "Copy the part that you want to check to a new sheet.")
-        box.addItems(tuple("%s   %s" % (rules.address(f.row, f.column), f.title) for f in self.found), 0)
+        box.addItems(tuple("%s%s   %s" % (sheet.Name + "!" if len(names) > 1 else "", rules.address(f.row, f.column), f.title)
+                           for sheet, f in self.found), 0)
         n = len(self.found)
         if not n:
-            return self.say("Nothing odd in \u201c%s\u201d." % self.sheet.Name, "All formulas look like their neighbours.")
-        self.say("%d %s in \u201c%s\u201d" % (n, "cell to look at" if n == 1 else "cells to look at", self.sheet.Name),
+            where = "this file" if len(names) > 1 else "“%s”" % names[0]
+            return self.say("Nothing odd in %s." % where, "All formulas look like their neighbours.")
+        where = "" if len(names) > 1 else " in “%s”" % names[0]
+        self.say("%d %s%s" % (n, "cell to look at" if n == 1 else "cells to look at", where),
                  "Click a line to go to the cell.")
 
     def say(self, summary, detail):
@@ -89,11 +96,11 @@ class Window(unohelper.Base, XActionListener, XItemListener, XTopWindowListener)
 
     def show(self, index):
         if 0 <= index < len(self.found):
-            f = self.found[index]
+            sheet, f = self.found[index]
             self.dialog.getControl("detail").setText(f.detail)
             controller = self.frame.getController()
-            controller.setActiveSheet(self.sheet)
-            controller.select(self.sheet.getCellByPosition(f.column, f.row))
+            controller.setActiveSheet(sheet)
+            controller.select(sheet.getCellByPosition(f.column, f.row))
 
     def itemStateChanged(self, event):
         self.show(event.Selected)
