@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <description xmlns="http://openoffice.org/extensions/description/2006" xmlns:d="http://openoffice.org/extensions/description/2006" xmlns:xlink="http://www.w3.org/1999/xlink">
  <identifier value="io.github.z00mggwp.oddcell"/>
- <version value="0.1.0"/>
+ <version value="0.2.0"/>
  <display-name><name lang="en">Odd Cell</name></display-name>
  <publisher><name xlink:href="https://github.com/z00mggwp/oddcell" lang="en">z00mggwp</name></publisher>
  <dependencies><LibreOffice-minimal-version xmlns="http://libreoffice.org/extensions/description/2011" value="7.0" d:name="LibreOffice 7.0"/></dependencies>
